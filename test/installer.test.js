@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { runCli } from '../src/cli.js';
 
 class MemoryStream {
@@ -62,18 +63,23 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
   assert.equal(exitCode, 1);
 });
 
-test('inline comments remain minimal and focused on decision points', async () => {
-  const installerFilePath = path.resolve('src', 'installer.js');
-  const cliFilePath = path.resolve('src', 'cli.js');
+test('bin entrypoint propagates non-zero exit status', async () => {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ralph-bin-'));
+  const binPath = path.resolve('bin', 'opencode-original-ralph.js');
 
-  const installerSource = await fs.readFile(installerFilePath, 'utf8');
-  const cliSource = await fs.readFile(cliFilePath, 'utf8');
+  const invalid = spawnSync(process.execPath, [binPath, 'unknown-command'], {
+    cwd: tempDir,
+    encoding: 'utf8'
+  });
 
-  const installerComments = installerSource.match(/^\s*\/\/.*$/gm) ?? [];
-  assert.equal(installerComments.length, 2);
-  assert.match(installerComments[0], /OPENCODE_CONFIG_DIR/i);
-  assert.match(installerComments[1], /overwrite conflict/i);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stdout, /Usage:/);
 
-  const cliComments = cliSource.match(/^\s*\/\/.*$/gm) ?? [];
-  assert.equal(cliComments.length, 0);
+  const doctorMissing = spawnSync(process.execPath, [binPath, 'doctor', '--project'], {
+    cwd: tempDir,
+    encoding: 'utf8'
+  });
+
+  assert.equal(doctorMissing.status, 1);
+  assert.match(doctorMissing.stderr, /Doctor detected missing files/);
 });

@@ -1,6 +1,7 @@
 import { RalphBundleInstaller } from './installer.js';
 
 export async function runCli(argv, io) {
+  // Parsing is centralized so both direct tests and the bin entrypoint share identical command semantics.
   const parsed = CliArguments.parse(argv);
   const installer = new RalphBundleInstaller(io);
 
@@ -30,6 +31,7 @@ export async function runCli(argv, io) {
 class CliArguments {
   static parse(argv) {
     const command = argv[0] ?? '';
+    // Project mode is the safe default because it avoids accidental global installation unless explicitly requested.
     const mode = argv.includes('--global') ? 'global' : 'project';
     const force = argv.includes('--force');
 
