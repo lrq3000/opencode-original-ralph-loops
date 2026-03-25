@@ -28,10 +28,29 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
 
   let exitCode = await runCli(['install', '--project'], io);
   assert.equal(exitCode, 0);
-  await fs.access(path.join(tempDir, '.opencode', 'commands', 'ralph.md'));
-  await fs.access(path.join(tempDir, '.opencode', 'commands', 'ralph-stop.md'));
-  await fs.access(path.join(tempDir, '.opencode', 'scripts', 'ralph-loop.sh'));
-  await fs.access(path.join(tempDir, '.opencode', 'templates', 'ralph-brief.md'));
+  const ralphCommandPath = path.join(tempDir, '.opencode', 'commands', 'ralph.md');
+  const ralphStopCommandPath = path.join(tempDir, '.opencode', 'commands', 'ralph-stop.md');
+  const loopScriptPath = path.join(tempDir, '.opencode', 'scripts', 'ralph-loop.sh');
+  const briefTemplatePath = path.join(tempDir, '.opencode', 'templates', 'ralph-brief.md');
+
+  await fs.access(ralphCommandPath);
+  await fs.access(ralphStopCommandPath);
+  await fs.access(loopScriptPath);
+  await fs.access(briefTemplatePath);
+
+  const ralphCommand = await fs.readFile(ralphCommandPath, 'utf8');
+  assert.match(ralphCommand, /fresh context every iteration/i);
+  assert.match(ralphCommand, /do not use session continuation/i);
+
+  const ralphStopCommand = await fs.readFile(ralphStopCommandPath, 'utf8');
+  assert.match(ralphStopCommand, /loop.pid/i);
+  assert.match(ralphStopCommand, /STATUS: stopped \| not running/i);
+
+  const loopScript = await fs.readFile(loopScriptPath, 'utf8');
+  assert.match(loopScript, /opencode run/);
+  assert.doesNotMatch(loopScript, /--continue/);
+
+  assert.match(stdout.buffer, /\/ralph and \/ralph-stop/);
 
   exitCode = await runCli(['doctor', '--project'], io);
   assert.equal(exitCode, 0);
