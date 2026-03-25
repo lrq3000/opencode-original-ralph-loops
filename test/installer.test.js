@@ -61,3 +61,19 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
   exitCode = await runCli(['doctor', '--project'], io);
   assert.equal(exitCode, 1);
 });
+
+test('inline comments remain minimal and focused on decision points', async () => {
+  const installerFilePath = path.resolve('src', 'installer.js');
+  const cliFilePath = path.resolve('src', 'cli.js');
+
+  const installerSource = await fs.readFile(installerFilePath, 'utf8');
+  const cliSource = await fs.readFile(cliFilePath, 'utf8');
+
+  const installerComments = installerSource.match(/^\s*\/\/.*$/gm) ?? [];
+  assert.equal(installerComments.length, 2);
+  assert.match(installerComments[0], /OPENCODE_CONFIG_DIR/i);
+  assert.match(installerComments[1], /overwrite conflict/i);
+
+  const cliComments = cliSource.match(/^\s*\/\/.*$/gm) ?? [];
+  assert.equal(cliComments.length, 0);
+});
