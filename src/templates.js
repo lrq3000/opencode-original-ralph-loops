@@ -134,10 +134,22 @@ Do not do anything else.
     return `#!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
-CONFIG="$ROOT/.opencode/ralph/config.env"
-PROMPT_FILE="$ROOT/.opencode/ralph/iteration-prompt.md"
-LOG_DIR="$ROOT/.opencode/ralph"
+SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+PROJECT_RUNTIME_DIR="$PROJECT_ROOT/.opencode/ralph"
+GLOBAL_RUNTIME_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/ralph"
+
+if [[ -f "$PROJECT_RUNTIME_DIR/config.env" ]]; then
+  RUNTIME_DIR="$PROJECT_RUNTIME_DIR"
+elif [[ -f "$GLOBAL_RUNTIME_DIR/config.env" ]]; then
+  RUNTIME_DIR="$GLOBAL_RUNTIME_DIR"
+else
+  RUNTIME_DIR="$PROJECT_RUNTIME_DIR"
+fi
+
+CONFIG="$RUNTIME_DIR/config.env"
+PROMPT_FILE="$RUNTIME_DIR/iteration-prompt.md"
+LOG_DIR="$RUNTIME_DIR"
 LOG_FILE="$LOG_DIR/loop.log"
 PID_FILE="$LOG_DIR/loop.pid"
 

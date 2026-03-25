@@ -42,6 +42,10 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
   const ralphCommand = await fs.readFile(ralphCommandPath, 'utf8');
   assert.match(ralphCommand, /fresh context every iteration/i);
   assert.match(ralphCommand, /do not use session continuation/i);
+  assert.match(ralphCommand, /STATUS: missing information/);
+  assert.match(ralphCommand, /\.opencode\/ralph\/plan\.md/);
+  assert.match(ralphCommand, /\.opencode\/ralph\/specs\.md/);
+  assert.match(ralphCommand, /Ensure `AGENT\.md` exists/);
 
   const ralphStopCommand = await fs.readFile(ralphStopCommandPath, 'utf8');
   assert.match(ralphStopCommand, /loop.pid/i);
@@ -50,6 +54,8 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
   const loopScript = await fs.readFile(loopScriptPath, 'utf8');
   assert.match(loopScript, /opencode run/);
   assert.doesNotMatch(loopScript, /--continue/);
+  assert.match(loopScript, /GLOBAL_RUNTIME_DIR/);
+  assert.match(loopScript, /RUNTIME_DIR/);
 
   assert.match(stdout.buffer, /\/ralph and \/ralph-stop/);
 
