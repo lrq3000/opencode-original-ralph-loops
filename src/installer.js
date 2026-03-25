@@ -12,6 +12,7 @@ export class RalphBundleInstaller {
   }
 
   resolveTargetRoot(mode) {
+    // Respecting OPENCODE_CONFIG_DIR first keeps the installer compatible with non-default OpenCode setups.
     const explicitConfigDir = this.env.OPENCODE_CONFIG_DIR;
     if (explicitConfigDir && explicitConfigDir.trim().length > 0) {
       return explicitConfigDir;
@@ -98,6 +99,7 @@ export class RalphBundleInstaller {
         await fs.access(filePath);
         throw new Error(`File already exists (use --force to overwrite): ${filePath}`);
       } catch (error) {
+        // Missing file is the only acceptable access error here; any explicit overwrite conflict must bubble up.
         if (error instanceof Error && error.message.startsWith('File already exists')) {
           throw error;
         }
