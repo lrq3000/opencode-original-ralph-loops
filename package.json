@@ -1,0 +1,19 @@
+{
+  "name": "opencode-original-ralph",
+  "version": "0.1.0",
+  "description": "Easy installer for an OpenCode command suite that runs a faithful Original Ralph Loop",
+  "type": "module",
+  "bin": {
+    "opencode-original-ralph": "./bin/opencode-original-ralph.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "opencode",
+    "ralph",
+    "automation",
+    "cli"
+  ],
+  "license": "MIT"
+}
