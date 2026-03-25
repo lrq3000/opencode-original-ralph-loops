@@ -46,10 +46,13 @@ test('install/uninstall/doctor lifecycle in project mode', async () => {
   assert.match(ralphCommand, /\.opencode\/ralph\/plan\.md/);
   assert.match(ralphCommand, /\.opencode\/ralph\/specs\.md/);
   assert.match(ralphCommand, /Ensure `AGENT\.md` exists/);
+  assert.match(ralphCommand, /You are running one iteration of an Original Ralph Loop/);
+  assert.match(ralphCommand, /Exit this iteration after exactly one task has been completed or explicitly resolved/);
 
   const ralphStopCommand = await fs.readFile(ralphStopCommandPath, 'utf8');
   assert.match(ralphStopCommand, /loop.pid/i);
   assert.match(ralphStopCommand, /STATUS: stopped \| not running/i);
+  assert.match(ralphStopCommand, /OPENCODE_CONFIG_DIR/);
 
   const loopScript = await fs.readFile(loopScriptPath, 'utf8');
   assert.match(loopScript, /opencode run/);

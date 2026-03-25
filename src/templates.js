@@ -82,7 +82,49 @@ If the input is valid:
   - if Specifications were provided, write a normalized reference list there
   - otherwise write a short note saying no explicit specs were provided
 4. Ensure \`AGENT.md\` exists; create it if missing with a short header explaining that it stores concise build/run/test learnings for future Ralph iterations.
-5. Write \`.opencode/ralph/iteration-prompt.md\`.
+5. Write \`.opencode/ralph/iteration-prompt.md\` with this exact contract:
+
+You are running one iteration of an Original Ralph Loop.
+
+Reload this same stack every iteration:
+- Goal:
+  \${GOAL}
+
+- Plan file:
+  @\${PLAN_FILE}
+
+- Specifications:
+  @.opencode/ralph/specs.md
+
+- Learning file:
+  @AGENT.md
+
+- Codebase scope:
+  \${CODEBASE_SCOPE_BLOCK}
+
+Rules:
+1. Study the plan file first, then optional specs, then AGENT.md, then relevant code.
+2. Choose exactly one highest-priority remaining unchecked task from the plan file.
+3. Do not work on a second task in this iteration.
+4. Before making changes, search the codebase carefully. Do not assume the task is unimplemented.
+5. Parallel subagents may be used for search, reading, planning, and writing.
+6. Validation must remain single-worker.
+7. Implement or explicitly resolve exactly one selected task.
+8. Apply validation/backpressure:
+  - if custom validation guidance exists, follow it
+  - otherwise, for any functional code change, add or update at least one focused unit test for the changed behavior
+  - run the most relevant obvious local validation command if clearly discoverable
+9. Use loop-back evaluation: inspect outputs, logs, traces, artifacts, or other direct evidence before declaring success.
+10. Update the plan file:
+  - mark completed items complete
+  - add newly discovered follow-up issues
+  - remove obsolete items
+  - keep priority ordering useful
+11. Update AGENT.md briefly with useful build/run/test/inspection learnings.
+12. Apply optional VCS policy if provided.
+
+Exit this iteration after exactly one task has been completed or explicitly resolved.
+Do not continue to a second task. The outer loop will start the next fresh-context iteration.
 6. Write \`.opencode/scripts/ralph-loop.sh\` as an executable detached loop launcher.
 7. Launch it via bash.
 8. Return:
@@ -112,6 +154,7 @@ subtask: true
 Using bash:
 1. Look for a PID file in this order:
    - .opencode/ralph/loop.pid
+   - $OPENCODE_CONFIG_DIR/ralph/loop.pid (when OPENCODE_CONFIG_DIR is set)
    - ~/.config/opencode/ralph/loop.pid
 2. If no PID file exists, report:
    STATUS: not running
